@@ -13,14 +13,16 @@ Same source as the [`docket-watcher`](../../litigation-legal/agents/docket-watch
 - **An unknown court is not a default.** If the jurisdiction-rule table does not cover a court, the mapper must produce `confidence: low` + `needs_verification: true`, never a silent default. If you see a confident deadline on an obscure court, treat the rule table as stale until proven otherwise.
 - **A quiet docket is not a clean docket.** Clerks docket late. Minute entries sometimes arrive days after the event. "No new filings" is a statement about the feed, not a statement about the case.
 
-## Deploy
+## Deploy (blocked — dry-run only)
+
+Live deployment is disabled until trusted worker-result validation and host isolation are enforced. The schema below describes expected output; it is not applied by the managed-agent API or this deploy script.
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+# No API key is required for local inspection.
 export TRELLIS_MCP_URL=...
 export COURTLISTENER_MCP_URL=...
 export GDRIVE_MCP_URL=...
-../../scripts/deploy-managed-agent.sh docket-watcher
+../../scripts/deploy-managed-agent.sh docket-watcher --dry-run
 ```
 
 ## Steering events
@@ -37,7 +39,7 @@ Court filings are public records, but they are also UNTRUSTED INPUT. The filer c
 | `deadline-mapper` / Orchestrator | No — sees structured JSON only | `Read`, `Grep`, `Glob`, `Agent` | gdrive (jurisdiction config, read-only) |
 | **`tracker-writer`** (Write-holder) | No | `Read`, `Write`, `Edit` | None |
 
-`docket-reader` returns length-capped, schema-validated JSON. `deadline-mapper` has no MCP and no web — it applies rules the deploying team has configured. `tracker-writer` produces `./out/docket-report-<date>.md` and `./out/deadlines.yaml` and never sees raw filings.
+`docket-reader` returns intended length-capped JSON (runtime validation not wired). `deadline-mapper` has no MCP and no web — it applies rules the deploying team has configured. `tracker-writer` produces `./out/docket-report-<date>.md` and `./out/deadlines.yaml` and never sees raw filings.
 
 ## Adaptation notes
 

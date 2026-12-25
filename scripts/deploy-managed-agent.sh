@@ -8,8 +8,9 @@
 #   skills: [{path: ...}]                -> uploaded, referenced by skill_id
 #   callable_agents: [{manifest: ...}]   -> created first, referenced by agent id
 #
-# Reader subagents with an `output_schema` block get a thin validation wrapper
-# so their JSON is schema-checked before the orchestrator consumes it.
+# The current resolver strips output_schema from API payloads. It does not
+# install a worker-result validation boundary. Live deployment is blocked;
+# only local dry-run inspection is supported until enforcement is qualified.
 #
 # Usage: scripts/deploy-managed-agent.sh <slug>
 #   e.g. scripts/deploy-managed-agent.sh reg-monitor
@@ -18,6 +19,10 @@ set -euo pipefail
 
 ROLE="${1:?usage: deploy-managed-agent.sh <slug> [--dry-run]}"
 DRY_RUN=0; [[ "${2:-}" == "--dry-run" ]] && DRY_RUN=1
+if [[ $DRY_RUN -ne 1 || $# -ne 2 ]]; then
+  echo "BLOCKED: live managed-agent deployment is not qualified; use --dry-run for local inspection only" >&2
+  exit 2
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIR="$ROOT/managed-agent-cookbooks/$ROLE"
 API="${ANTHROPIC_API_BASE:-https://api.anthropic.com}"

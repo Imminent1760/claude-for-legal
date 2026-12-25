@@ -31,9 +31,12 @@ system:
       2. Sample run on 3–5 documents before fanning out. Adjust the schema
          if `classify` columns miss options or `verbatim` columns drift.
       3. Fan out one `extractor` subagent per document. Each cell must
-         carry a typed value, a three-state answer (`answered` /
-         `not_present` / `unclear` / `needs_review`), a verbatim quote,
-         and a location. A cell with no quote is a cell you made up.
+         carry one of four states (`answered` / `not_present` / `unclear` /
+         `needs_review`). Answered requires a typed value, exact quote and
+         location; other states require a reason. Require independently
+         enforced validation of schema, expected document/column coverage
+         and source evidence before any downstream consumption. If the host
+         cannot enforce it, stop; do not pass an unvalidated table to workers.
       4. Run the `normalizer` subagent over the completed table to catch
          out-of-option values, format inconsistencies, and implausible
          numbers.

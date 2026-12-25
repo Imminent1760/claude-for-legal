@@ -3,8 +3,8 @@ name: auto-updater
 description: >
   Check installed community skills for updates. Shows a diff and requires
   explicit approval before applying. Use when the user says "check for
-  updates", "update my skills", "anything new for my installed skills", or
-  when invoked from the registry-sync agent.
+  updates", "update my skills", or "anything new for my installed skills".
+  Run only on explicit request; registry-sync cannot invoke this skill.
 argument-hint: "[--apply to update all, otherwise notify only]"
 ---
 

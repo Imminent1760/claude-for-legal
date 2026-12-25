@@ -12,16 +12,18 @@ This is a **cookbook, not a product.** It assumes Ironclad as the CLM of record 
 - **Escalation routing follows the configured matrix; it does not make the escalation judgment.** A flagged playbook deviation may still be acceptable in context; an unflagged term may still need attention. The matrix is a router, not a reviewer.
 - **Quiet weeks are not clean weeks.** A contract that isn't surfaced may be missing from the CLM, mis-tagged, or past its notice window without the metadata reflecting that. The all-clear footer means the agent ran, not that nothing needs doing.
 
-## Deploy
+## Deploy (blocked — dry-run only)
+
+Live deployment is disabled until trusted worker-result validation and host isolation are enforced. The schema below describes expected output; it is not applied by the managed-agent API or this deploy script.
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+# No API key is required for local inspection.
 export IRONCLAD_MCP_URL=...
 export GDRIVE_MCP_URL=...
 # Optional — enable in the manifest if your signed agreements live here
 export IMANAGE_MCP_URL=...
 export DOCUSIGN_MCP_URL=...
-../../scripts/deploy-managed-agent.sh renewal-watcher
+../../scripts/deploy-managed-agent.sh renewal-watcher --dry-run
 ```
 
 ## Steering events
@@ -38,7 +40,7 @@ Contract text, counterparty messages, and CLM comments are **untrusted input.** 
 | `deadline-calculator` / Orchestrator | No | `Read`, `Grep`, `Glob`, `Agent` | None |
 | **`alert-writer`** (Write-holder) | No | `Read`, `Write`, `Edit` | None |
 
-`repo-reader` returns length-capped, schema-validated JSON. `deadline-calculator` is pure computation over that JSON plus the playbook configuration on disk — no MCP, no web. `alert-writer` produces `./out/renewal-alerts-<YYYY-MM-DD>.md` and emits a `handoff_request` for Slack delivery.
+`repo-reader` returns intended length-capped JSON (runtime validation not wired). `deadline-calculator` is pure computation over that JSON plus the playbook configuration on disk — no MCP, no web. `alert-writer` produces `./out/renewal-alerts-<YYYY-MM-DD>.md` and emits a `handoff_request` for Slack delivery.
 
 **Handoffs:** the orchestrator routes the `handoff_request` from `alert-writer` to a Slack send worker using the channel from the deploying team's House style configuration. The agent never sends Slack messages itself.
 

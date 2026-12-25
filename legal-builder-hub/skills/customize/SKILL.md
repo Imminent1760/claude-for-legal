@@ -41,13 +41,13 @@ whole cold-start interview and without hand-editing YAML.
      the hub, with install source
    - **Watched registries** — GitHub repositories / URLs the hub pulls
      community skills from
-   - **Update preferences** — check cadence (daily / weekly / on demand),
-     notification channel (Slack / in-session), notify vs. manual review.
+   - **Update preferences** — on-demand inline review presentation only; no
+     scheduled discovery, automatic apply or external notifications.
    - **QA presentation** — amount of explanation, never the required checks,
      verdict thresholds, or adoption gates.
    - **Skill install defaults** — install scope (user / project). Mandatory QA,
      trust-policy validation, isolation and fresh approval cannot be disabled.
-   - **Integrations** — Slack / document storage status, fallbacks
+   - **Discovery inputs** — approved pinned metadata availability, never new connector grants
 
 3. **Ask what they want to change.**
 
@@ -58,9 +58,8 @@ whole cold-start interview and without hand-editing YAML.
    what changes downstream, confirm, write it to the config.
 
    Examples:
-   - *Adding a new watched registry:* "`/registry-browser` will search this registry
-     alongside the existing ones. `/auto-updater` will check it on its next run."
-   - *Update notifications notify → manual:* "The hub will list updates on request; both modes require a separate review and approval before any update."
+   - *Adding a new watched registry:* "This is a watchlist proposal only. `/registry-browser` needs a separately approved pinned index; updates require explicit request and all trust gates."
+   - *Update notifications notify → manual:* "The hub lists updates only on request; applying any update requires separate review and approval."
    - *QA detail concise → detailed:* "The explanation changes, not the findings, verdict or adoption threshold."
 
 5. **For shared-profile changes** (company name, industry, jurisdictions,

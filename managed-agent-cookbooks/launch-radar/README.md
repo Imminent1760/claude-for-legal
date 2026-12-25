@@ -13,12 +13,14 @@ This is a **cookbook, not a product.** It will not work out of the box. You need
 - **The trigger keyword list is opinionated.** If your product surface doesn't match the defaults (e.g., you're biometrics-heavy, FedRAMP-bound, or handling minors' data in ways the keywords don't cover), retune before the first run or the memo will miss the cases it was built to catch.
 - **Tracker tickets are untrusted input.** A PM can put anything in a title or description, and an attacker can file a ticket. The triage routes on content; it does not vouch for the ticket.
 
-## Deploy
+## Deploy (blocked — dry-run only)
+
+Live deployment is disabled until trusted worker-result validation and host isolation are enforced. The schema below describes expected output; it is not applied by the managed-agent API or this deploy script.
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+# No API key is required for local inspection.
 export LINEAR_MCP_URL=... ATLASSIAN_MCP_URL=... ASANA_MCP_URL=... GDRIVE_MCP_URL=...
-../../scripts/deploy-managed-agent.sh launch-radar
+../../scripts/deploy-managed-agent.sh launch-radar --dry-run
 ```
 
 Only set the MCP URLs for the trackers you actually use. The orchestrator and `tracker-reader` skip MCPs that aren't configured.
@@ -37,7 +39,7 @@ Tracker tickets are untrusted input. A product manager can put arbitrary text in
 | `risk-classifier` / Orchestrator | No | `Read`, `Grep`, `Glob`, `Agent` | Orchestrator only: Linear / Jira / Asana / Drive (read-only) |
 | **`memo-writer`** (Write-holder) | No | `Read`, `Write`, `Edit` | None |
 
-`tracker-reader` returns a length-capped, schema-validated JSON list of launches. `risk-classifier` has no MCP and no network; it works from the validated list plus the user's calibration file. `memo-writer` is the only worker with Write, and produces `./out/launch-radar-<date>.md`. The orchestrator holds no Write and never parses raw ticket bodies itself.
+`tracker-reader` returns a intended length-capped JSON (runtime validation not wired) list of launches. `risk-classifier` has no MCP and no network; it works from the validated list plus the user's calibration file. `memo-writer` is the only worker with Write, and produces `./out/launch-radar-<date>.md`. The orchestrator holds no Write and never parses raw ticket bodies itself.
 
 **Handoff:** when a launch needs a full legal review memo rather than a radar entry, the orchestrator emits a `handoff_request` for the `launch-review` skill (running in a fresh session) rather than drafting the memo inline. `scripts/orchestrate.py` routes it.
 

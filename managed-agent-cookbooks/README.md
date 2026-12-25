@@ -4,7 +4,7 @@ Every agent in this repo ships **two ways**: as a Claude Code plugin you install
 
 These are **cookbooks, not products.** They are starting points. Adapt them to your document management system, your contract repository, your Slack workspace, your notification routing, your review cadence. They will not work out of the box without that adaptation, and they are not supposed to.
 
-Run `../scripts/deploy-managed-agent.sh <slug>` to upload skills, create leaf workers, and `POST /v1/agents` with the resolved config. Each template ships with [`steering-examples.json`](./reg-monitor/steering-examples.json) and a per-agent README covering its security tier and handoffs.
+**Live deployment is blocked in this revision.** The API resolver removes `output_schema`; it does not install a trusted validation boundary. Use `../scripts/deploy-managed-agent.sh <slug> --dry-run` for local payload inspection only. Existing deployed agents must be separately disabled or assessed by their owners. An offline validator result is not runtime enforcement. Each template ships with [`steering-examples.json`](./reg-monitor/steering-examples.json) and a per-agent README covering its security tier and handoffs.
 
 | Agent | Vertical plugin | What it watches | CMA steering event | Leaf workers |
 |---|---|---|---|---|

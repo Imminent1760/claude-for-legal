@@ -81,7 +81,7 @@ Once the user has picked, orient them. Cover, in your own voice:
 
 The user picked quick or full in the preamble. Branch:
 
-**Quick start path:** ask only role and practice area(s). Write the config with `[DEFAULT]` markers on everything else. Close with: "Done. You can start browsing and installing now. I've used sensible defaults for registry watchlist and update cadence. Run `/legal-builder-hub:cold-start-interview --full` anytime to do the whole interview, or `/legal-builder-hub:cold-start-interview --redo <section>` to re-do one part."
+**Quick start path:** ask only role and practice area(s). Write the config with `[DEFAULT]` markers on everything else. Close with: "Done. You can propose sources for review; browsing requires an approved pinned metadata index and installation remains gated. I've used sensible defaults for registry watchlist and update cadence. Run `/legal-builder-hub:cold-start-interview --full` anytime to do the whole interview, or `/legal-builder-hub:cold-start-interview --redo <section>` to re-do one part."
 
 **Full setup path:** the existing interview flow below.
 
@@ -126,25 +126,9 @@ If the answer is 3, add:
 
 > If you need to find an attorney, solicitor, barrister, or other authorised legal professional: your professional regulator's referral service is the fastest starting point (state bar in the US, SRA/Bar Standards Board in England & Wales, Law Society in Scotland/NI/Ireland/Canada/Australia, or your jurisdiction's equivalent). Many offer free or low-cost initial consultations. For small businesses, local law school clinics and SCORE mentors can point you in the right direction. For individuals, legal aid organizations cover many practice areas.
 
-#### What's connected?
+#### Discovery prerequisites
 
-> This plugin can work with: Slack (for new-skill / update notifications). Let me check which connectors you have configured — features that need them will work, and features that don't have them will fall back to manual gracefully instead of failing silently.
-
-**Check what's actually connected, not what's configured.** A connector listed in `.mcp.json` is *available*. A connector that's actually responding is *connected*. These are different, and confusing them destroys trust. For each connector this plugin uses:
-
-- If you can test the connection (call a simple MCP tool like a list or search), report ✓ only on a successful response.
-- If you can't test (no way to probe from here), report ⚪ "configured but not verified — open your MCP settings to confirm" with a one-line how-to.
-- Never report ✓ based on configuration alone.
-
-For connectors that show as not connected, tell the user how to connect. Example phrasing: "Slack isn't connected. In Claude Cowork: Settings → Connectors → Add → Slack → sign in. In Claude Code: add the Slack MCP to your config or via `/mcp`. This plugin works without it — update notifications surface on next `/legal-builder-hub:registry-browser` or `/legal-builder-hub:auto-updater` instead of proactively — but connecting it makes notifications real-time."
-
-Then report findings in this form:
-
-> - ✓ [Integration] — connected (tested)
-> - ⚪ [Integration] — configured but not verified. Open your MCP settings to confirm.
-> - ✗ [Integration] — not found. [Feature] will fall back to [manual alternative]. [How to connect.]
-
-You don't need this. Core features — browse, install, QA, update — work with file access alone.
+This hub declares no direct MCP connectors. Do not probe or connect external services during setup. Record only whether an explicitly approved pinned metadata index and trusted policy are available; availability is not host isolation or adoption approval. Missing evidence blocks discovery or installation.
 
 Write Part 0 answers to the plugin config under `## Who's using this` and `## Available integrations`. This plugin writes `## Who's using this` so other plugins installed afterward can read the role from here instead of re-asking.
 
@@ -207,7 +191,7 @@ If the user gave tighter numbers, write those in place of the defaults. If the u
 
 3. **Team size** — Solo, small team (2-5), large legal department? (Used to tailor recommendations, not to infer trust-policy mode.)
 
-4. **What's the thing you do most?** — Contract review, compliance, launch reviews, deal support, brief writing, etc. (This feeds /legal-builder-hub:related-skills-surfacer — the surfacer nudges you when you're doing something the community has a skill for.)
+4. **What's the thing you do most?** — Contract review, compliance, launch reviews, deal support, brief writing, etc. (This feeds /legal-builder-hub:related-skills-surfacer — the surfacer uses the explicitly supplied task when requested.)
 
 5. **Tooling comfort** — Builder (you write your own skills), tinkerer (you edit what's installed), just-make-it-work (you want it to work out of the box)? (This feeds /legal-builder-hub:related-skills-surfacer — builders get the raw registries and /legal-builder-hub:skills-qa framework; just-make-it-work gets a curated, working pack.)
 
@@ -224,7 +208,7 @@ Map the profile to registry skills:
 | Solo / small team | Everything lightweight — triage skills over full review skills |
 | Builder | the raw registries and the skills-qa framework — they'll build and validate their own |
 
-For each recommended skill: show the SKILL.md description. Let them pick — don't install anything without a yes.
+For each recommended skill, use the registry-browser approved metadata index, not direct SKILL.md retrieval. Selection is a review request, not installation approval.
 
 ## Writing the practice profile
 
@@ -246,7 +230,7 @@ If yes, show this tailored list (not a generic template — these are the concre
 > - **Get skill recommendations** — e.g., "Based on recent activity in your other plugins, surface skills worth trying." Try: `/legal-builder-hub:related-skills-surfacer`
 > - **Evaluate a skill against the design framework** — e.g., "Run the Legal Skill Design Framework on a skill — nine design parameters, three failure modes, a trust-surface check." Try: `/legal-builder-hub:skills-qa`
 >
-> **My suggestion for your first one:** Browse the registry and pick one skill that matches a current project — install it and see how the allowlist gate feels. Or tell me what's on your plate and I'll pick.
+> **My suggestion for your first one:** Use an approved index to shortlist one relevant skill for separate provenance, trust and QA review. Do not install until every gate and fresh approval are satisfied.
 
 This solves the cold-start problem (the supervisor doesn't know what to do first) and the value-prop problem (they don't know what the plugin can do) in one offer. Make the list specific. Skip this step if the supervisor already named a concrete first task during the interview.
 
@@ -266,7 +250,7 @@ Then close with the "you can change anything later" note:
 > - Run `/legal-builder-hub:cold-start-interview --redo` for a full re-interview
 > - Run `/legal-builder-hub:cold-start-interview --check-integrations` to re-check what's connected
 >
-> The things most commonly tweaked later: your watched registries (add or drop sources), your update preference (notify vs. manual), and the scope of your practice profile (add an industry or a second practice type as your work shifts). Your configuration will improve as you use the plugin — if recommendations feel off, the profile is usually the fix.
+> The things most commonly tweaked later: your watched registries (add or drop sources), your on-demand update presentation preference, and the scope of your practice profile (add an industry or a second practice type as your work shifts). Your configuration will improve as you use the plugin — if recommendations feel off, the profile is usually the fix.
 
 ## Your practice profile learns
 
@@ -283,4 +267,4 @@ After writing the practice profile, close with this note:
 ## Registries watched by default
 
 - **lpm-skills** (github.com/legalopsconsulting/lpm-skills) — legal project management, practice-area agnostic
-- User can add others via `/legal-builder-hub:registry-browser`
+- Additional sources require separate administrator policy setup; discovery cannot change policy.

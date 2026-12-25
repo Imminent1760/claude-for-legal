@@ -205,18 +205,20 @@ Updates: `/plugin update`.
 
 ### Claude Managed Agents
 
-For the scheduled agents — regulatory feed monitor, renewal watcher, docket watcher, diligence grid, launch radar — deploy behind your own orchestrator:
+The managed-agent cookbooks are restricted to local dry-run inspection in this revision. No live deployment or external dispatch is qualified:
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-scripts/deploy-managed-agent.sh reg-monitor
-scripts/deploy-managed-agent.sh renewal-watcher
-scripts/deploy-managed-agent.sh docket-watcher
-scripts/deploy-managed-agent.sh diligence-grid
-scripts/deploy-managed-agent.sh launch-radar
+
+# No API credentials are required for dry-run inspection.
+# Live deployments are blocked pending trusted runtime validation.
+scripts/deploy-managed-agent.sh reg-monitor --dry-run
+scripts/deploy-managed-agent.sh renewal-watcher --dry-run
+scripts/deploy-managed-agent.sh docket-watcher --dry-run
+scripts/deploy-managed-agent.sh diligence-grid --dry-run
+scripts/deploy-managed-agent.sh launch-radar --dry-run
 ```
 
-Each template under [`managed-agent-cookbooks/`](./managed-agent-cookbooks) references the same system prompt and skills as its plugin counterpart. The deploy script resolves file references, uploads skills, creates leaf-worker subagents, and POSTs the orchestrator to `/v1/agents`. See [`scripts/orchestrate.py`](./scripts/orchestrate.py) for a reference event loop that routes `handoff_request` events between agents via your own orchestration layer.
+Each template under [`managed-agent-cookbooks/`](./managed-agent-cookbooks) references the same system prompt and skills as its plugin counterpart. The dry-run resolver inspects local manifests and prints intended request bodies without sending them. Live worker validation is not wired; a separate enforced boundary and independent qualification are required before deployment. See [`scripts/orchestrate.py`](./scripts/orchestrate.py) for a reference event loop that routes `handoff_request` events between agents via your own orchestration layer.
 
 > **Research Preview:** subagent delegation (`callable_agents`) is a preview capability and supports a single delegation level. See per-agent READMEs for security tier and handoff guidance.
 
@@ -382,7 +384,7 @@ The full map across all plugins. The cold-start interview is the first thing to 
 | `/legal-builder-hub:auto-updater` | auto-updater | Check for updates to installed community skills |
 | `/legal-builder-hub:disable` | skill-manager | Disable a community skill without removing files |
 | `/legal-builder-hub:uninstall` | skill-manager | Uninstall a community skill installed via the hub |
-| scheduled | registry-sync (agent) | Periodic check of watched registries for updates |
+| on demand | registry-sync (agent) | Compare approved pinned metadata with installed inventory; inline only |
 
 ### legal-clinic
 

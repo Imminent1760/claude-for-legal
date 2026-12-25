@@ -11,12 +11,14 @@ Checks regulatory feeds on a schedule, filters by the deploying team's materiali
 - **The materiality threshold is your calibration, not law.** If your `## Materiality threshold` section is stale or was tuned for a different risk posture, the triage is stale. Recheck before enabling scheduled runs.
 - **The watchlist is a coverage assertion you made.** A regulator not on the watchlist may still publish something material. Missing a regulator is a configuration bug, not a feed bug.
 
-## Deploy
+## Deploy (blocked — dry-run only)
+
+Live deployment is disabled until trusted worker-result validation and host isolation are enforced. The schema below describes expected output; it is not applied by the managed-agent API or this deploy script.
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+# No API key is required for local inspection.
 export GDRIVE_MCP_URL=...
-../../scripts/deploy-managed-agent.sh reg-monitor
+../../scripts/deploy-managed-agent.sh reg-monitor --dry-run
 ```
 
 ## Steering events
@@ -33,7 +35,7 @@ Regulatory feed content (Federal Register entries, agency RSS posts, paid feed a
 | `materiality-filter` / Orchestrator | No | `Read`, `Grep`, `Glob`, `Agent` | gdrive (orchestrator only) |
 | **`digest-writer`** (Write-holder) | No | `Read`, `Write`, `Edit` | None |
 
-`feed-reader` returns length-capped, schema-validated JSON. `materiality-filter` is pure computation over that JSON plus the regulatory-legal configuration on disk — no MCP, no web. `digest-writer` produces `./out/reg-digest-<YYYY-MM-DD>.md` and emits a `handoff_request` for Slack delivery.
+`feed-reader` returns intended length-capped JSON (runtime validation not wired). `materiality-filter` is pure computation over that JSON plus the regulatory-legal configuration on disk — no MCP, no web. `digest-writer` produces `./out/reg-digest-<YYYY-MM-DD>.md` and emits a `handoff_request` for Slack delivery.
 
 **Handoffs:** the orchestrator routes the `handoff_request` from `digest-writer` to a Slack send worker using the channel from the deploying team's House style configuration. The agent never sends Slack messages itself.
 

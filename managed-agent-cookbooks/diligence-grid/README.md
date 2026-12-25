@@ -16,15 +16,17 @@ Same source as the [`corporate-legal`](../../corporate-legal) plugin — this di
 - **Watch mode classifies metadata and previews, not full documents.** A new upload the classifier tags "low priority" can still be the side letter that changes the deal. Treat the watch report as a queue, not a filter.
 - **Counterparty-uploaded documents are untrusted input for the toolchain too.** The grid-writer's CSV formula-injection defense is mandatory, not optional — see the security section below.
 
-## Deploy
+## Deploy (blocked — dry-run only)
+
+Live deployment is disabled until trusted worker-result validation and host isolation are enforced. The schema below describes expected output; it is not applied by the managed-agent API or this deploy script.
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
+# No API key is required for local inspection.
 export BOX_MCP_URL=...
 export GDRIVE_MCP_URL=...
 export IMANAGE_MCP_URL=...          # optional; set the toolset default to enabled if used
 export DEFINELY_MCP_URL=...         # optional; for clause-structure QA of the normalizer pass
-../../scripts/deploy-managed-agent.sh diligence-grid
+../../scripts/deploy-managed-agent.sh diligence-grid --dry-run
 ```
 
 ## Steering events
@@ -42,7 +44,7 @@ VDR documents — contracts, board minutes, side letters, counterparty uploads �
 | `normalizer` / Orchestrator | No | `Read`, `Grep`, `Glob`, `Agent` | None (definely optional, read-only) |
 | **`grid-writer`** (Write-holder) | No | `Read`, `Write` | None |
 
-`doc-reader` and `extractor` return length-capped, schema-validated JSON. The orchestrator and `normalizer` see only structured data. `grid-writer` produces `./out/diligence-grid-<date>.csv`, `./out/diligence-grid-<date>_sources.csv`, and `./out/diligence-grid-<date>-summary.md`.
+`doc-reader` and `extractor` return intended length-capped JSON (runtime validation not wired). The orchestrator and `normalizer` see only structured data. `grid-writer` produces `./out/diligence-grid-<date>.csv`, `./out/diligence-grid-<date>_sources.csv`, and `./out/diligence-grid-<date>-summary.md`.
 
 **CSV formula injection.** Every cell written by `grid-writer` — values, verbatim quotes, locations, document names, column labels — is first-character-checked against `=`, `+`, `-`, `@`, tab, and carriage return. Cells that match are prefixed with a single apostrophe before they land in the CSV. Counterparty-uploaded contracts routinely contain strings that Excel and Sheets will otherwise execute as formulas (`=HYPERLINK(...)` exfil, `=cmd|...` DDE on older Excel) the moment the deal team opens the file. The sources CSV is the larger exposure — verbatim quotes are the attacker-controlled surface.
 

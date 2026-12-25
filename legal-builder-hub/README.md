@@ -10,7 +10,7 @@ Everyone using the other legal plugins. This is the app store.
 
 ## First run: cold-start
 
-Asks your practice type, industry, team size, tooling comfort. Recommends a starter pack of community skills that match. Installs the ones you pick.
+Asks your practice type, industry, team size, tooling comfort. Recommends candidates for separate review. Setup never authorizes acquisition or installation.
 
 ```
 /legal-builder-hub:cold-start-interview
@@ -33,8 +33,8 @@ If a skill goes wrong after install: `/legal-builder-hub:disable [skill]` quiets
 
 ## Prerequisites
 
-- Slack notifications from the registry-sync agent require a Slack MCP server configured in your environment. Without one, the agent writes its digest to a file.
-- The default registry list in `~/.claude/plugins/config/claude-for-legal/legal-builder-hub/CLAUDE.md` ships empty except for `lpm-skills`. Add registries you trust via `/legal-builder-hub:registry-browser` or by editing `~/.claude/plugins/config/claude-for-legal/legal-builder-hub/CLAUDE.md`.
+- Discovery requires an explicitly supplied, approved, pinned metadata index and trusted policy preflight. No direct MCP connectors are declared by this hub. Registry sync is on-demand and inline only; no Slack posting, cache writes or automatic updates.
+- A watchlist entry is only a proposal. Configure and confirm the separate trust policy through administrator setup; supply a verified metadata index before discovery.
 
 ## Commands
 
@@ -65,11 +65,11 @@ If a skill goes wrong after install: `/legal-builder-hub:disable [skill]` quiets
 
 ## Interactive commands vs. scheduled agents
 
-The commands above run when you invoke them — for when you're working a matter. The agents below run on a schedule — for what moves while you're not looking:
+The commands and discovery agent run only on explicit request. No scheduled or passive discovery is authorized:
 
 | Agent | What it watches | Default cadence |
 |---|---|---|
-| **registry-sync** | Watched registries for new and updated skills; posts notifications per update preferences | Weekly |
+| **registry-sync** | Compare approved metadata index and installed inventory; inline report | Explicit request only |
 
 ## Watched registries (default)
 
@@ -78,7 +78,7 @@ The shipped `references/allowlist-default.yaml` is a restrictive setup template,
 - **lpm-skills** — Legal project management (Scott Margetts / LegalOps Consulting) — `github.com/legalopsconsulting/lpm-skills`
 - **Lawvable / awesome-legal-skills** — Curated list of AI agent skills for legal work — `github.com/lawvable/awesome-legal-skills`
 - **Lawvable / agent-skills** — Curated collection of agent skills for legal work — `github.com/lawvable/agent-skills`
-- Add your own via `/legal-builder-hub:registry-browser` or by editing the allowlist
+- Propose additional registries through separate administrator setup and confirm a valid policy before acquisition
 
 ## How it learns
 
@@ -88,5 +88,5 @@ Your practice profile at `~/.claude/plugins/config/claude-for-legal/legal-builde
 
 - Community skills are read before install. You see the **raw** SKILL.md — not a summary — before you accept.
 - Update notifications are off by default. Turn them on per skill; applying an update always requires separate approval.
-- The related-skills-surfacer runs inside other plugins: when you're doing a task, it checks if the community has something relevant.
+- Related-skills-surfacer uses an approved index only when explicitly requested; it does not inspect matter activity or acquire candidate instructions.
 - Enterprise / firm deployments: set `mode: restrictive` in `allowlist.yaml` and populate the `registries`, `publishers`, and `connectors` lists. In restrictive mode the installer refuses to fetch, analyze, or install anything from an unlisted source.

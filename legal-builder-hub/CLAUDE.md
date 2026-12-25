@@ -39,7 +39,7 @@ with more sensitive guardrails may still ask to confirm.*
 
 | Integration | Status | Fallback if unavailable |
 |---|---|---|
-| Slack | [✓ / ✗] | New-skill and update notifications surface on next `/legal-builder-hub:registry-browser` or `/legal-builder-hub:auto-updater` instead of proactively |
+| Approved pinned metadata index | [Provided / unavailable] | Discovery blocks without trusted policy and authorized index; no automatic fetch or external notification |
 
 *Re-check: `/legal-builder-hub:cold-start-interview --check-integrations`*
 
