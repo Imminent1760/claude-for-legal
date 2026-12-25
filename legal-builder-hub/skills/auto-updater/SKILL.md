@@ -35,11 +35,11 @@ Installed skills are code running inside your privileged legal environment. An u
 
 Before any registry fetch, require the trusted deterministic preflight result for the current configured `allowlist.yaml` according to `../skill-installer/references/allowlist.md` (Deterministic preflight (required)). Missing, invalid or unverifiable policy: STOP; no fallback. Establish the installer's host-enforced read-only review boundary in both modes before external metadata reads; if unavailable, stop.
 
-For each recorded skill, repeat the installer source/publisher and license gates before candidate fetch. Resolve and pin the exact candidate commit SHA; compare with the recorded installed SHA. Unknown identity or an unverifiable old or new version blocks the update. If different, a candidate update is available, not approved.
+For each recorded skill, repeat the installer source-membership preflight and license gates before candidate fetch, including independently verified source identity. Resolve and pin the exact candidate commit SHA; compare with the recorded installed SHA. Unknown identity or an unverifiable old or new version blocks the update. If different, a candidate update is available, not approved.
 
 ### Step 2: Diff and trust review
 
-For each update, show the full diff:
+Before reading candidate instructions or displaying a diff, require the trusted host to establish complete pinned-tree coverage and the candidate snapshot preflight for both the old and new reviewed snapshots, using the installer reference. If either identity or coverage is unavailable, block. For each verified update, show the full diff:
 
 ```diff
 # [skill-name] — [installed SHA] → [latest SHA]
@@ -132,7 +132,7 @@ There is no "auto" mode. Updates to code that runs in your legal environment alw
 
 ### Step 4: Apply (after explicit approval)
 
-Before any write, require a fresh trusted preflight with `--expect-sha256` for the reviewed policy and compare the candidate bytes, commit and final write plan to the reviewed record. If changed or unverifiable, stop and repeat review and approval. After all gates and explicit approval, back up the old version to `~/.claude/skills/.backups/[skill]-[old-sha]/`, replace only the reviewed skill files, and record the new exact commit and policy/file identities in the installed list and install log.
+Before any write, require fresh trusted policy and candidate snapshot preflights with the reviewed policy and manifest SHA-256 values; compare the exact reviewed source, member bytes, commit and final write plan to the reviewed record. If changed or unverifiable, stop and repeat review and approval. After all gates and explicit approval, back up the old version to `~/.claude/skills/.backups/[skill]-[old-sha]/`, replace only the reviewed skill files, and record the new exact commit and policy/file identities in the installed list and install log.
 
 ## Rollback
 

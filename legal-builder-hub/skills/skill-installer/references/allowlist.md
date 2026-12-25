@@ -157,6 +157,22 @@ permissions. Those gates remain mandatory and must not be inferred from a valid
 shape. Until independently enforced, the installation flow is not a security
 boundary; if any required host enforcement cannot be established, STOP.
 
+## Candidate source and snapshot preflight (required)
+
+Use only the already verified Builder Hub helper in the same trusted administrator context. This increment supports canonical `https://github.com/<owner>/<repo>` origins and full 40-hex commit identities; unsupported origins or unavailable trusted evidence block this path. Do not normalize an off-list origin into an allowed one. Check the requested registry and publisher against the verified policy before metadata retrieval. Obtain source metadata only through the approved restricted host path, then independently establish the actual registry-to-repository relationship, repository owner, immutable commit and complete authorized candidate scope. Candidate assertions, mutable tags and a hash supplied by the candidate are not trusted identity evidence.
+
+Before full candidate acquisition, run (one line; placeholders are administrator-verified values):
+
+`python <builder-hub>/skills/skill-installer/scripts/candidate_preflight.py <policy-path> --expect-policy-sha256 <reviewed-policy-sha256> --registry <registry-url> --repository <actual-repository-url> --publisher <actual-repository-owner> --commit <full-commit-sha>`
+
+Require `SOURCE_MEMBERSHIP_MATCH` (exit 0) or stop. In explicitly configured permissive mode only, `OFF_LIST_REVIEW_REQUIRED` (exit 3) may be routed to separate administrator review of the exact listed differences, source and policy identity. It is not a pass; no automatic acceptance or bypass flag. Refusal, missing result or invalid identity blocks in either mode. Source membership alone does not establish source authenticity. Verify actual repository ownership, provenance, nested publisher identities, license and connectors separately.
+
+After authorized acquisition and before reading candidate instructions, the trusted host must verify the complete scoped file inventory against the actual pinned Git tree, including parent plugin manifests, hooks and other relevant dependencies. Construct a normalized regular-file ZIP snapshot (root `SKILL.md`, no directory entries, Unix modes 100644 or 100755) and an independently trusted UTF-8 JSON manifest. The manifest has exactly these keys: `schema` (integer 1), `source` (registry, repository, publisher, commit as above), `archive` (sha256 and size_bytes of the exact ZIP), `members` (one record per scoped file, with path, sha256, size_bytes and mode). Bind the manifest digest to trusted host evidence, never to candidate-supplied claims. The helper checks at most 500 members, 16 MiB per member, 64 MiB archive/expanded bytes and 1 MiB manifest. No extraction or execution.
+
+Repeat the source command with `--manifest <trusted-manifest.json> --expect-manifest-sha256 <trusted-manifest-sha256> --archive <snapshot.zip>`. Require `EXACT_SNAPSHOT_MATCH` and acceptable source status under the same policy. Review the original container layout and dependencies separately; this is not a general archive scanner or proof that the trusted manifest was correctly derived from the pinned Git tree. It does not establish license/connector safety, source authenticity, host permissions or adoption authorization. Record source, policy, manifest, snapshot and member identities in the review record. Review exactly those bytes, not a later fetch.
+
+Before every write, including update or rollback, rerun the snapshot preflight using the approved identities, compare actual reviewed files and final generated write bytes against the approved plan, and require independently enforced authorization and a stable trusted snapshot through the write. If the host cannot enforce those conditions, STOP. A valid result is never permission to install.
+
 ## How the installer uses this
 
 The installer is instructed to read the allowlist **before** fetching the

@@ -57,11 +57,11 @@ def validate(raw):
             'size_bytes': len(raw), 'policy': result, 'adoption_authorized': False}
 
 
-def read_policy(path):
+def read_policy(path, max_bytes=MAX_BYTES):
     if not hasattr(os, 'O_NOFOLLOW') or not hasattr(os, 'O_NONBLOCK'):
         raise ValueError('safe file access unavailable')
     before = os.lstat(path)
-    if not stat.S_ISREG(before.st_mode) or before.st_size > MAX_BYTES:
+    if not stat.S_ISREG(before.st_mode) or before.st_size > max_bytes:
         raise ValueError('not a bounded regular policy file')
     def identity(st):
         return (st.st_dev, st.st_ino, st.st_mode, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
@@ -69,7 +69,7 @@ def read_policy(path):
     with os.fdopen(fd, 'rb') as stream:
         if identity(os.fstat(fd)) != identity(before):
             raise ValueError('policy changed during open')
-        raw = stream.read(MAX_BYTES + 1)
+        raw = stream.read(max_bytes + 1)
         if len(raw) != before.st_size or identity(os.fstat(fd)) != identity(before):
             raise ValueError('policy changed during read')
     return raw
