@@ -108,8 +108,7 @@ missing, unreadable, malformed or ambiguous, stop before fetching or applying
 an update. Require a YAML mapping with exactly one explicit `mode` (`restrictive`
 or `permissive`) and `registries`, `publishers`, `connectors`, `licenses` as
 lists of nonempty strings; empty lists are valid. Reject duplicate keys,
-unknown keys, custom tags, aliases/merge keys and wrong types. Use a safe YAML
-parser that can detect these conditions; if validation is unavailable, stop.
+unknown keys, custom tags, aliases/merge keys and wrong types. Use the deterministic preflight below; if validation is unavailable, stop.
 Do not infer a mode, default to empty lists, or use a registry-provided policy.
 The shipped `references/allowlist-default.yaml` is a restrictive setup template,
 not authorization. The administrator must configure and confirm the policy in
@@ -122,6 +121,41 @@ acquisition or installation. Explicit permissive mode changes off-list handling
 only. It never overrides unknown trust, adverse QA verdicts, isolation, or fresh
 approval. Bind approval to the exact reviewed candidate and policy; if either
 changes or cannot be reverified before writes, stop and repeat the review.
+
+## Deterministic preflight (required)
+
+From a trusted administrator-controlled context, before processing candidate
+content or external metadata, run the installed, verified Builder Hub helper
+`python <builder-hub>/skills/skill-installer/scripts/policy_preflight.py <approved-policy-path>`.
+Use the actual configured policy, not the shipped template. It requires Python 3
+and an already approved PyYAML installation; do not install dependencies or
+execute candidate-provided code to satisfy this gate. If the trusted execution
+context, dependency, helper, or approved policy path is unavailable, STOP. Do not
+add shell access to the candidate-review context.
+
+Require exit status 0 and a complete `VALID_POLICY_SHAPE` result. Use the returned
+`policy` mapping for exact string membership comparisons, and record `sha256`
+and `size_bytes` from the same policy bytes in the review record. The result is
+private configuration data; do not send it to registries or new providers.
+Only the five documented fields are accepted; duplicate list entries, control
+characters, surrounding whitespace, explicit tags, directives, anchors, aliases,
+multiple documents, malformed UTF-8 and oversized files are refused. A missing,
+invalid or changed file, nonzero exit, missing result, or parse ambiguity blocks.
+The helper checks the final path is a regular non-symlink file and checks read
+identity; the administrator must supply a trusted parent directory and stable
+policy snapshot. It is not a filesystem sandbox or an atomic transaction.
+
+Before every candidate write or update/rollback, the trusted host must rerun
+preflight with `--expect-sha256 <reviewed-policy-sha256>` and compare the validated
+policy, candidate identity and write plan with the approved record. A changed
+policy requires fresh review and approval. During separate setup, validate the
+exact proposed bytes before approval, and require matching identity on readback.
+A local parser result is not approval: `adoption_authorized` is always false.
+This helper validates policy shape and identity only; it does not verify registry
+identity, publisher, SPDX license meaning, connector safety, or effective host
+permissions. Those gates remain mandatory and must not be inferred from a valid
+shape. Until independently enforced, the installation flow is not a security
+boundary; if any required host enforcement cannot be established, STOP.
 
 ## How the installer uses this
 

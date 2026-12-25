@@ -167,8 +167,8 @@ Record the answer in the profile under `## Sources I trust` as `Deployment conte
      - **Personal** → `MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `CC0-1.0`.
      - **Firm-internal** → same as Personal plus `LGPL-2.1-only`, `LGPL-3.0-only`, `MPL-2.0`.
      - **Product-embedding** → same as Personal. Also write a top-of-file comment in `allowlist.yaml`: `## License review required before shipping — anything not on this list needs legal sign-off.` Strong copyleft (GPL, AGPL) is deliberately excluded from the default here; adding those requires a deliberate edit.
-2. Display the full proposed policy, validate it with the shared schema, and get explicit administrator approval for the complete contents. If validation, authorization or scope is unresolved, do not write. Preserve existing valid policies unless their replacement is explicitly approved.
-3. Write only the confirmed policy at the configured path, read it back and revalidate it. Summarize the policy in `## Sources I trust`. Do not claim setup succeeded if readback fails.
+2. Display the full proposed policy, validate the exact proposed bytes with the trusted deterministic preflight in `skill-installer/references/allowlist.md`, and get explicit administrator approval for the complete contents and policy SHA-256. If validation, authorization or scope is unresolved, do not write. Preserve existing valid policies unless their replacement is explicitly approved.
+3. Write only the confirmed policy at the configured path, read it back and require trusted preflight with `--expect-sha256` for the approved policy. Summarize the policy in `## Sources I trust`. Do not claim setup succeeded if readback fails.
 
 An uploaded registry or policy file is a proposal, not authorization; use the same validation and confirmation steps.
 

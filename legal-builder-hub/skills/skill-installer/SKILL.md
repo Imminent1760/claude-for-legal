@@ -54,7 +54,7 @@ The host must enforce read-only review and scope any later write to the exact ap
 
 ### Step 1: Read the allowlist (before fetching anything)
 
-Read and validate `~/.claude/plugins/config/claude-for-legal/legal-builder-hub/allowlist.yaml` using the **Required policy before install or update** section of `references/allowlist.md`. Missing, unreadable, malformed, ambiguous or unverifiable policy: STOP before any registry or candidate fetch. Direct the administrator to separate setup; do not use the shipped template or permissive mode as a fallback. Before any external metadata or candidate read, establish the host-enforced read-only review boundary in Step 2; if unavailable, stop.
+Require the trusted deterministic preflight result for `~/.claude/plugins/config/claude-for-legal/legal-builder-hub/allowlist.yaml` as specified in the **Deterministic preflight (required)** section of `references/allowlist.md`. Missing, unreadable, malformed, ambiguous or unverifiable policy: STOP before any registry or candidate fetch. Direct the administrator to separate setup; do not use the shipped template or permissive mode as a fallback. Before any external metadata or candidate read, establish the host-enforced read-only review boundary in Step 2; if unavailable, stop.
 
 Check the registry URL and publisher from the user's command against
 `registries` and `publishers`:
@@ -264,7 +264,7 @@ No install without explicit `yes` typed by the user for the exact reviewed commi
 
 ### Step 7: Install
 
-Before any write, revalidate the current policy and compare the candidate bytes, commit and final write plan against the reviewed record. If changed or not verifiable, stop and repeat review and approval. Only after all checks pass, copy the reviewed skill directory to the approved location:
+Before any write, require a fresh trusted preflight with `--expect-sha256` for the reviewed policy and compare the candidate bytes, commit and final write plan against the reviewed record. If changed or not verifiable, stop and repeat review and approval. Only after all checks pass, copy the reviewed skill directory to the approved location:
 
 - If it's standalone: `~/.claude/skills/[skill-name]/`
 - If it belongs in an existing plugin: offer to install there instead

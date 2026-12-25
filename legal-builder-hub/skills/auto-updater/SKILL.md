@@ -33,7 +33,7 @@ Installed skills are code running inside your privileged legal environment. An u
 
 ### Step 1: Check each installed skill
 
-Before any registry fetch, load and validate the current configured `allowlist.yaml` according to `../skill-installer/references/allowlist.md` (Required policy before install or update). Missing, invalid or unverifiable policy: STOP; no fallback. Establish the installer's host-enforced read-only review boundary in both modes before external metadata reads; if unavailable, stop.
+Before any registry fetch, require the trusted deterministic preflight result for the current configured `allowlist.yaml` according to `../skill-installer/references/allowlist.md` (Deterministic preflight (required)). Missing, invalid or unverifiable policy: STOP; no fallback. Establish the installer's host-enforced read-only review boundary in both modes before external metadata reads; if unavailable, stop.
 
 For each recorded skill, repeat the installer source/publisher and license gates before candidate fetch. Resolve and pin the exact candidate commit SHA; compare with the recorded installed SHA. Unknown identity or an unverifiable old or new version blocks the update. If different, a candidate update is available, not approved.
 
@@ -132,7 +132,7 @@ There is no "auto" mode. Updates to code that runs in your legal environment alw
 
 ### Step 4: Apply (after explicit approval)
 
-Before any write, revalidate the current policy and compare the candidate bytes, commit and final write plan to the reviewed record. If changed or unverifiable, stop and repeat review and approval. After all gates and explicit approval, back up the old version to `~/.claude/skills/.backups/[skill]-[old-sha]/`, replace only the reviewed skill files, and record the new exact commit and policy/file identities in the installed list and install log.
+Before any write, require a fresh trusted preflight with `--expect-sha256` for the reviewed policy and compare the candidate bytes, commit and final write plan to the reviewed record. If changed or unverifiable, stop and repeat review and approval. After all gates and explicit approval, back up the old version to `~/.claude/skills/.backups/[skill]-[old-sha]/`, replace only the reviewed skill files, and record the new exact commit and policy/file identities in the installed list and install log.
 
 ## Rollback
 
