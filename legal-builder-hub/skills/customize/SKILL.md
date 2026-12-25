@@ -42,12 +42,11 @@ whole cold-start interview and without hand-editing YAML.
    - **Watched registries** — GitHub repositories / URLs the hub pulls
      community skills from
    - **Update preferences** — check cadence (daily / weekly / on demand),
-     notification channel (Slack / in-session), auto-update vs. prompt
-   - **QA strictness** — how aggressively `/skills-qa` flags issues on a candidate
-     skill before install (lenient / middle / strict), and which
-     failure-mode checks are on
-   - **Skill install defaults** — install scope (user / project), whether
-     to run `/skills-qa` automatically before install
+     notification channel (Slack / in-session), notify vs. manual review.
+   - **QA presentation** — amount of explanation, never the required checks,
+     verdict thresholds, or adoption gates.
+   - **Skill install defaults** — install scope (user / project). Mandatory QA,
+     trust-policy validation, isolation and fresh approval cannot be disabled.
    - **Integrations** — Slack / document storage status, fallbacks
 
 3. **Ask what they want to change.**
@@ -61,10 +60,8 @@ whole cold-start interview and without hand-editing YAML.
    Examples:
    - *Adding a new watched registry:* "`/registry-browser` will search this registry
      alongside the existing ones. `/auto-updater` will check it on its next run."
-   - *QA strictness strict → middle:* "`/skills-qa` will report the same findings
-     but not block install on the medium band unless you confirm."
-   - *Auto-update on → off:* "The hub will prompt you before applying
-     updates instead of applying them automatically."
+   - *Update notifications notify → manual:* "The hub will list updates on request; both modes require a separate review and approval before any update."
+   - *QA detail concise → detailed:* "The explanation changes, not the findings, verdict or adoption threshold."
 
 5. **For shared-profile changes** (company name, industry, jurisdictions,
    practice setting, stage): write to
@@ -83,12 +80,8 @@ whole cold-start interview and without hand-editing YAML.
 - **Never delete a section.** If the user wants to "remove" a watched
   registry, offer to mark it `[Paused]` and explain that pausing keeps the
   install history but stops update checks.
-- **Flag internal inconsistency.** If the change would make the profile
-  inconsistent (e.g., auto-update on + QA strictness off; or practice
-  profile that doesn't match any installed plugin), flag the tension.
-- **Flag guardrail degradation.** The Legal Skill Design Framework checks
-  (nine design parameters, three legal failure modes, trust-surface check)
-  are what `/skills-qa` exists to run — turning them off defeats the point. If the
-  user wants to lower strictness, recommend the middle band rather than
-  disabling the check.
+- **Flag internal inconsistency.** Reject settings that bypass a required trust,
+  QA, legal failure-mode, isolation or approval gate, including automatic apply.
+  Legacy settings that request bypass have no authority; explain the conflict.
+  Preserve all thirteen design parameters and all three legal failure modes.
 - **One change at a time.** Don't re-ask the whole interview.
