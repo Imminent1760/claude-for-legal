@@ -41,7 +41,7 @@ Tracker tickets are untrusted input. A product manager can put arbitrary text in
 
 `tracker-reader` returns a intended length-capped JSON (runtime validation not wired) list of launches. `risk-classifier` has no MCP and no network; it works from the validated list plus the user's calibration file. `memo-writer` is the only worker with Write, and produces `./out/launch-radar-<date>.md`. The orchestrator holds no Write and never parses raw ticket bodies itself.
 
-**Handoff:** when a launch needs a full legal review memo rather than a radar entry, the orchestrator emits a `handoff_request` for the `launch-review` skill (running in a fresh session) rather than drafting the memo inline. `scripts/orchestrate.py` routes it.
+**Handoff:** when a launch needs a full legal review memo rather than a radar entry, the orchestrator emits a `handoff_request` for the `launch-review` skill (running in a fresh session) rather than drafting the memo inline. `scripts/orchestrate.py` can prepare an offline preview; live routing is blocked pending qualification.
 
 ## Adaptation notes
 

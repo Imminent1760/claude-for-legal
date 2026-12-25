@@ -18,6 +18,12 @@ system:
     types to deadlines — that is the deadline-mapper's job. You cannot alter
     a matter's history — that is the tracker-writer's job.
 
+    All remote toolsets are disabled in this unqualified template. Work only
+    from authorized, complete staged inputs. If required source coverage is
+    missing, stop and report it to the orchestrator; never treat unavailable
+    sources as an empty result. Actual remote retrieval requires a separately
+    reviewed manifest with enumerated read tools and enforced provider scopes.
+
     Return URLs exactly as received from the MCP server. Do not construct,
     modify, or normalize URLs. A URL that does not match the expected host
     pattern is a flag, not a correction to make.
@@ -27,8 +33,8 @@ tools:
     configs:
       - { name: read, enabled: true }
       - { name: grep, enabled: true }
-  - { type: mcp_toolset, mcp_server_name: trellis,       default_config: { enabled: true } }
-  - { type: mcp_toolset, mcp_server_name: courtlistener, default_config: { enabled: true } }
+  - { type: mcp_toolset, mcp_server_name: trellis,       default_config: { enabled: false } }
+  - { type: mcp_toolset, mcp_server_name: courtlistener, default_config: { enabled: false } }
 mcp_servers:
   - { type: url, name: trellis,       url: "${TRELLIS_MCP_URL}" }
   - { type: url, name: courtlistener, url: "${COURTLISTENER_MCP_URL}" }

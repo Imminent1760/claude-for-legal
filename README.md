@@ -218,7 +218,7 @@ scripts/deploy-managed-agent.sh diligence-grid --dry-run
 scripts/deploy-managed-agent.sh launch-radar --dry-run
 ```
 
-Each template under [`managed-agent-cookbooks/`](./managed-agent-cookbooks) references the same system prompt and skills as its plugin counterpart. The dry-run resolver inspects local manifests and prints intended request bodies without sending them. Live worker validation is not wired; a separate enforced boundary and independent qualification are required before deployment. See [`scripts/orchestrate.py`](./scripts/orchestrate.py) for a reference event loop that routes `handoff_request` events between agents via your own orchestration layer.
+Each template under [`managed-agent-cookbooks/`](./managed-agent-cookbooks) references the same system prompt and skills as its plugin counterpart. The dry-run resolver inspects local manifests and prints intended request bodies without sending them. Live worker validation is not wired; a separate enforced boundary and independent qualification are required before deployment. See [`scripts/orchestrate.py`](./scripts/orchestrate.py) for offline preparation of typed `handoff_request` previews only. Live dispatch is blocked until trusted route authorization and runtime validation are enforced.
 
 > **Research Preview:** subagent delegation (`callable_agents`) is a preview capability and supports a single delegation level. See per-agent READMEs for security tier and handoff guidance.
 

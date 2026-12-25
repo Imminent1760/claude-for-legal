@@ -32,13 +32,13 @@ The `agent.yaml` files use the real `POST /v1/agents` field names with a few con
 
 ## Cross-agent handoffs
 
-Named agents never call each other directly. When one agent needs another (e.g., `launch-radar` surfaces a launch that needs a full review memo), it emits a `handoff_request` in its output; [`../scripts/orchestrate.py`](../scripts/orchestrate.py) (or your own event bus) routes it as a new steering event to the target session. The reference script hard-allowlists targets and schema-validates payloads.
+Named agents never call each other directly. The original typed `handoff_request` intent schemas and preparation templates are retained in [`../scripts/orchestrate.py`](../scripts/orchestrate.py). This revision accepts one complete JSON object for offline inspection only; it does not parse arbitrary text or stream deltas, contact a provider, write an audit file, or steer an agent. `inspect_handoff` returns a preview and bounded disposition; callers may persist only `status`, `reason` and `dispatch_authorized` in an approved audit destination, never the complete result or preview. Shape validity is not authorization. Live dispatch remains blocked until an authenticated event boundary binds source session, intent, matter/data scope, destination, approval and replay protection, and a required audit trail can be enforced. Existing remote deployments are unaffected.
 
 ## Security model
 
 Legal documents and court filings are **untrusted input.** Every cookbook uses a three-tier worker split:
 
-1. **Readers** touch untrusted documents and have `Read`/`Grep` only — no MCP, no Write, no network. They return length-capped structured JSON. Any instruction embedded in a document is data, not a command.
+1. **Readers** use enumerated local read tools. The four connector-reader templates declare remote toolsets disabled; the feed reader retains its explicit host-limited fetch declaration. The offline linter checks all five orchestrators and sixteen workers for known role-specific declarations, not effective host permissions. Remote retrieval requires independently verified read operation names, provider scopes and enforced isolation. Missing source coverage blocks downstream conclusions. Any instruction embedded in a document is data, not a command.
 2. **Analyzers** receive structured JSON from readers, apply rules from the user's configuration, and have MCP read access for verification. No Write.
 3. **Writers** produce the final output and are the only tier with `Write`. They never see raw documents.
 
@@ -46,7 +46,7 @@ The orchestrator holds no Write and reads no raw documents. It routes, it does n
 
 ## Work product and privilege
 
-Everything these agents produce is **attorney work product** in a normal deployment. The headless append in every manifest instructs the agent to prepend the work-product header from the user's plugin configuration. Confirm the header with your legal team before deploying. If your deployment processes material that should not be retained, review Anthropic's data retention settings and your own storage retention before turning this on.
+Treat sensitive outputs as confidential; attorney work-product or privilege status depends on the facts and applicable law, not a generated header. The headless append in every manifest instructs the agent to prepend the work-product header from the user's plugin configuration. Confirm the header with your legal team before deploying. If your deployment processes material that should not be retained, review Anthropic's data retention settings and your own storage retention before turning this on.
 
 ## What you get and don't get
 
